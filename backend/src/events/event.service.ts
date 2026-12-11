@@ -1,6 +1,6 @@
 import { AppError } from '../http/errors.js';
 import type { Event, EventRepository } from './event.repository.js';
-import type { EventInput } from './event.schemas.js';
+import type { EventInput, SearchFilters } from './event.schemas.js';
 
 export class EventService {
   constructor(
@@ -10,6 +10,10 @@ export class EventService {
 
   listUpcoming(): Event[] {
     return this.events.findUpcoming(this.now());
+  }
+
+  search(filters: SearchFilters): Event[] {
+    return this.events.findUpcoming(this.now(), filters);
   }
 
   get(id: number): Event {
