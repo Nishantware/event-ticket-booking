@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --color-ink: #1f1647;
+  --color-paper: #f1f0f8;
+  --color-mist: #5f5a82;
+  --color-line: #d9d6ea;
+  --color-marigold: #ffb224;
+  --color-rani: #c2185b;
+  --color-leaf: #0b6e5a;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-marigold;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .field {
+    @apply flex min-w-0 flex-col gap-1 text-sm font-semibold;
+  }
+  .input {
+    @apply w-full min-w-0 rounded-lg border border-line bg-white px-3 py-2 text-base font-normal text-ink;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center rounded-lg px-4 py-2 font-semibold
+      disabled:cursor-not-allowed disabled:bg-line disabled:text-mist;
+  }
+  .btn-primary {
+    @apply btn bg-rani text-white enabled:hover:bg-[#a3134c];
+  }
+  .btn-quiet {
+    @apply btn border border-line bg-white text-ink enabled:hover:border-ink;
+  }
+  .alert {
+    @apply rounded-lg bg-[#fde8ee] px-3 py-2 text-sm font-medium text-[#8c0f3f];
+  }
+  .notice {
+    @apply rounded-lg bg-[#dff3ec] px-4 py-3 font-medium text-leaf;
+  }
+  /* The half circles punched where a ticket stub tears off. */
+  .notch {
+    @apply absolute -right-2.5 size-5 rounded-full bg-paper;
+  }
+}
