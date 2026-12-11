@@ -3,6 +3,7 @@ import type { BookingRepository } from '../bookings/booking.repository.js';
 import { transaction } from '../db.js';
 import { AppError } from '../http/errors.js';
 import type { Event, EventRepository } from './event.repository.js';
+import { hasStarted } from './has-started.js';
 import { MAX_SEATS, type EventInput, type SearchFilters } from './event.schemas.js';
 
 export class EventService {
@@ -52,7 +53,7 @@ export class EventService {
     const event = this.get(id);
     const now = this.now();
     transaction(this.db, () => {
-      if (new Date(event.startsAt) > now) this.bookings.cancelAllForEvent(id);
+      if (!hasStarted(event.startsAt, now)) this.bookings.cancelAllForEvent(id);
       this.events.softDelete(id, now);
     });
   }

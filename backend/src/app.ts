@@ -30,8 +30,7 @@ export function createApp({ db, jwtSecret, now = () => new Date() }: AppDependen
   const app = express();
   app.use(express.json());
   app.use('/api/auth', authRoutes(auth));
-  app.use('/api/events', requireAuth(auth), eventRoutes(events));
-  app.use('/api/events', requireAuth(auth), eventBookingRoutes(bookings));
+  app.use('/api/events', requireAuth(auth), eventRoutes(events), eventBookingRoutes(bookings));
   app.use('/api/bookings', requireAuth(auth), bookingRoutes(bookings));
   app.use(errorHandler);
   return app;

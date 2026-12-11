@@ -1,6 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { transaction } from '../db.js';
 import { toPaise, type EventRepository } from '../events/event.repository.js';
+import { hasStarted } from '../events/has-started.js';
 import { AppError } from '../http/errors.js';
 import type { BookingDetails, BookingRepository } from './booking.repository.js';
 
@@ -16,7 +17,7 @@ export class BookingService {
     const id = transaction(this.db, () => {
       const event = this.events.findById(eventId);
       if (!event) throw new AppError(404, 'Event not found');
-      if (this.hasStarted(event.startsAt)) {
+      if (hasStarted(event.startsAt, this.now())) {
         throw new AppError(409, 'This event has already started and can no longer be booked');
       }
       if (event.seatsAvailable === 0) throw new AppError(409, 'This event is sold out');
@@ -46,17 +47,13 @@ export class BookingService {
       if (!booking) throw new AppError(404, 'Booking not found');
       if (booking.userId !== userId) throw new AppError(403, 'You can only cancel your own bookings');
       if (booking.status === 'cancelled') throw new AppError(409, 'This booking is already cancelled');
-      if (this.hasStarted(booking.eventStartsAt)) {
+      if (hasStarted(booking.eventStartsAt, this.now())) {
         throw new AppError(409, 'The event has already started, so this booking cannot be cancelled');
       }
       this.bookings.cancel(bookingId);
       this.events.adjustSeats(booking.eventId, booking.tickets);
     });
     return this.present(this.bookings.findById(bookingId)!);
-  }
-
-  private hasStarted(startsAt: string): boolean {
-    return new Date(startsAt) <= this.now();
   }
 
   /** The API shape of a booking; the server decides whether it is cancellable. */
@@ -67,7 +64,7 @@ export class BookingService {
       totalPrice: booking.totalPaise / 100,
       bookedAt: booking.bookedAt,
       status: booking.status,
-      cancellable: booking.status === 'confirmed' && !this.hasStarted(booking.eventStartsAt),
+      cancellable: booking.status === 'confirmed' && !hasStarted(booking.eventStartsAt, this.now()),
       event: {
         id: booking.eventId,
         code: booking.eventCode,
