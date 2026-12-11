@@ -29,6 +29,11 @@
   }
 }
 
+@utility btn-base {
+  @apply inline-flex items-center justify-center rounded-lg px-4 py-2 font-semibold
+    disabled:cursor-not-allowed disabled:bg-line disabled:text-mist;
+}
+
 @layer components {
   .field {
     @apply flex min-w-0 flex-col gap-1 text-sm font-semibold;
@@ -36,15 +41,11 @@
   .input {
     @apply w-full min-w-0 rounded-lg border border-line bg-white px-3 py-2 text-base font-normal text-ink;
   }
-  .btn {
-    @apply inline-flex items-center justify-center rounded-lg px-4 py-2 font-semibold
-      disabled:cursor-not-allowed disabled:bg-line disabled:text-mist;
-  }
   .btn-primary {
-    @apply btn bg-rani text-white enabled:hover:bg-[#a3134c];
+    @apply btn-base bg-rani text-white enabled:hover:bg-[#a3134c];
   }
   .btn-quiet {
-    @apply btn border border-line bg-white text-ink enabled:hover:border-ink;
+    @apply btn-base border border-line bg-white text-ink enabled:hover:border-ink;
   }
   .alert {
     @apply rounded-lg bg-[#fde8ee] px-3 py-2 text-sm font-medium text-[#8c0f3f];
