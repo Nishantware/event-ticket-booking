@@ -2,6 +2,10 @@ import express, { type Express } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import { authRoutes } from './auth/auth.routes.js';
 import { AuthService } from './auth/auth.service.js';
+import { EventRepository } from './events/event.repository.js';
+import { eventRoutes } from './events/event.routes.js';
+import { EventService } from './events/event.service.js';
+import { requireAuth } from './http/auth.middleware.js';
 import { errorHandler } from './http/errors.js';
 import { UserRepository } from './users/user.repository.js';
 
@@ -13,12 +17,14 @@ export interface AppDependencies {
 }
 
 /** Composition root: builds repositories, services and routes. */
-export function createApp({ db, jwtSecret }: AppDependencies): Express {
+export function createApp({ db, jwtSecret, now = () => new Date() }: AppDependencies): Express {
   const auth = new AuthService(new UserRepository(db), jwtSecret);
+  const events = new EventService(new EventRepository(db), now);
 
   const app = express();
   app.use(express.json());
   app.use('/api/auth', authRoutes(auth));
+  app.use('/api/events', requireAuth(auth), eventRoutes(events));
   app.use(errorHandler);
   return app;
 }
