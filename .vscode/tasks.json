@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "1. Install and set up", "type": "shell", "command": "npm install && npm run setup && npm run seed", "windows": { "command": "npm install; if ($?) { npm run setup }; if ($?) { npm run seed }" }, "problemMatcher": [] },
+    { "label": "2. Run app", "type": "shell", "command": "npm run dev", "isBackground": true, "problemMatcher": [] },
+    { "label": "3. Run tests", "type": "shell", "command": "npm test", "group": { "kind": "test", "isDefault": true }, "problemMatcher": [] }
+  ]
+}
