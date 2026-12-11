@@ -2,7 +2,12 @@ import { Router } from 'express';
 import { requireAdmin } from '../http/auth.middleware.js';
 import { parse } from '../http/errors.js';
 import { parseId } from '../http/params.js';
-import { createEventSchema, searchSchema, updateEventSchema } from './event.schemas.js';
+import {
+  addSeatsSchema,
+  createEventSchema,
+  searchSchema,
+  updateEventSchema,
+} from './event.schemas.js';
 import type { EventService } from './event.service.js';
 
 export function eventRoutes(events: EventService): Router {
@@ -19,6 +24,11 @@ export function eventRoutes(events: EventService): Router {
 
   router.post('/', requireAdmin, (req, res) => {
     res.status(201).json(events.create(parse(createEventSchema, req.body)));
+  });
+
+  router.post('/:id/add-seats', requireAdmin, (req, res) => {
+    const { seats } = parse(addSeatsSchema, req.body);
+    res.json(events.addSeats(idOf(req.params.id), seats));
   });
 
   router.put('/:id', requireAdmin, (req, res) => {

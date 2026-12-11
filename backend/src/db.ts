@@ -25,6 +25,16 @@ const SCHEMA = `
     deleted_at      TEXT
   );
   CREATE UNIQUE INDEX IF NOT EXISTS events_live_code ON events (code) WHERE deleted_at IS NULL;
+
+  CREATE TABLE IF NOT EXISTS bookings (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL REFERENCES users (id),
+    event_id    INTEGER NOT NULL REFERENCES events (id),
+    tickets     INTEGER NOT NULL CHECK (tickets >= 1),
+    total_paise INTEGER NOT NULL CHECK (total_paise >= 0),
+    booked_at   TEXT NOT NULL,
+    status      TEXT NOT NULL CHECK (status IN ('confirmed', 'cancelled'))
+  );
 `;
 
 /** Opens (and if needed creates) the SQLite database and applies the schema. */
@@ -34,4 +44,17 @@ export function openDatabase(path: string): DatabaseSync {
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA);
   return db;
+}
+
+/** Runs the work atomically: either every statement is applied or none is. */
+export function transaction<T>(db: DatabaseSync, work: () => T): T {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const result = work();
+    db.exec('COMMIT');
+    return result;
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
 }

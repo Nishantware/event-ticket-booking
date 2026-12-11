@@ -1,10 +1,15 @@
+import type { DatabaseSync } from 'node:sqlite';
+import type { BookingRepository } from '../bookings/booking.repository.js';
+import { transaction } from '../db.js';
 import { AppError } from '../http/errors.js';
 import type { Event, EventRepository } from './event.repository.js';
-import type { EventInput, SearchFilters } from './event.schemas.js';
+import { MAX_SEATS, type EventInput, type SearchFilters } from './event.schemas.js';
 
 export class EventService {
   constructor(
+    private readonly db: DatabaseSync,
     private readonly events: EventRepository,
+    private readonly bookings: BookingRepository,
     private readonly now: () => Date,
   ) {}
 
@@ -33,9 +38,23 @@ export class EventService {
     return this.events.update({ ...current, ...changes });
   }
 
+  addSeats(id: number, seats: number): Event {
+    const event = this.get(id);
+    if (event.seatsAvailable + seats > MAX_SEATS) {
+      throw new AppError(400, `seats: an event cannot have more than ${MAX_SEATS} seats available`);
+    }
+    this.events.adjustSeats(id, seats);
+    return this.get(id);
+  }
+
+  /** Removes an event. Bookings for an event that has not started are cancelled with it. */
   delete(id: number): void {
-    this.get(id);
-    this.events.softDelete(id, this.now());
+    const event = this.get(id);
+    const now = this.now();
+    transaction(this.db, () => {
+      if (new Date(event.startsAt) > now) this.bookings.cancelAllForEvent(id);
+      this.events.softDelete(id, now);
+    });
   }
 
   private assertCodeIsFree(code: string, ownId?: number): void {

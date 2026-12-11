@@ -81,6 +81,11 @@ export class EventRepository {
     return event;
   }
 
+  /** A negative amount takes seats; a positive one returns or adds them. */
+  adjustSeats(id: number, amount: number): void {
+    this.db.prepare('UPDATE events SET seats_available = seats_available + ? WHERE id = ?').run(amount, id);
+  }
+
   softDelete(id: number, now: Date): void {
     this.db.prepare('UPDATE events SET deleted_at = ? WHERE id = ?').run(now.toISOString(), id);
   }

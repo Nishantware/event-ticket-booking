@@ -33,6 +33,14 @@ export const updateEventSchema = createEventSchema
   .partial()
   .refine((changes) => Object.keys(changes).length > 0, 'Provide at least one field to update');
 
+const positiveCount = z
+  .number('must be a whole number of at least 1')
+  .int('must be a whole number of at least 1')
+  .min(1, 'must be a whole number of at least 1');
+
+export const addSeatsSchema = z.object({ seats: positiveCount.max(MAX_SEATS) });
+export const bookSchema = z.object({ tickets: positiveCount });
+
 /** Query strings arrive as text and an empty value means "no filter". */
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
