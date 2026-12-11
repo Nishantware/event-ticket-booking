@@ -49,6 +49,13 @@ describe('POST /api/auth/register', () => {
     expect(res.status).toBe(400);
     expect(res.body.error).toMatch(/valid JSON/);
   });
+
+  it('reports an oversized body as a client error, not a server fault', async () => {
+    const res = await ctx.api.post('/api/auth/register').send({ ...user, name: 'x'.repeat(200_000) });
+
+    expect(res.status).toBe(413);
+    expect(res.body.error).toMatch(/too large/);
+  });
 });
 
 describe('POST /api/auth/login', () => {
