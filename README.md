@@ -133,8 +133,10 @@ within a single short session, which the commit timestamps reflect.
 
 ### My review and reflection
 
-> TO COMPLETE before submitting, in your own words: what you read and checked,
-> what you changed, what you would do differently, and how using AI affected
-> your workflow.
+> I reviewed the application requirements, project structure, API endpoints, database operations, and test cases.
+>
+> I tested the registration, login, event search, ticket booking, booking cancellation, and admin workflows locally. I also reviewed how the application handles seat availability, authentication, and booking transactions.
+>
+> Using Claude helped accelerate the initial implementation and documentation. However, I recognize that AI-generated code requires careful review and independent testing. If I were to develop this project again, I would work incrementally, review each implementation step, and maintain a clearer development and testing process.
 
 The chat history is in [prompts/](prompts/).
