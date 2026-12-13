@@ -10,6 +10,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [values, setValues] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
   const registering = mode === 'register';
 
   const bind = (key: keyof typeof values) => ({
@@ -56,16 +57,22 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             Email
             <input {...bind('email')} type="email" autoComplete="email" />
           </label>
-          <label className="field">
-            Password
-            <input
-              {...bind('password')}
-              type="password"
-              autoComplete={registering ? 'new-password' : 'current-password'}
-              minLength={registering ? 8 : undefined}
-              aria-describedby={registering ? 'password-hint' : undefined}
-            />
-          </label>
+                  <div className="flex flex-col gap-2">
+            <label className="field">
+              Password
+              <input
+                {...bind('password')}
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={registering ? 'new-password' : 'current-password'}
+                minLength={registering ? 8 : undefined}
+                aria-describedby={registering ? 'password-hint' : undefined}
+              />
+            </label>
+            <label className="flex items-center gap-2 text-sm text-mist">
+              <input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />
+              Show password
+            </label>
+          </div>
           {registering && (
             <p id="password-hint" className="-mt-2 text-sm text-mist">
               At least 8 characters.
