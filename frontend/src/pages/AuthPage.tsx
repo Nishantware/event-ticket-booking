@@ -4,13 +4,13 @@ import { request } from '../api';
 import { useSession } from '../session';
 import type { Session } from '../types';
 
-/** Login and registration share a layout; registration just asks for a name too. */
+/** Login and registration share a layout; registration asks for more details. */
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const { signIn } = useSession();
-  const [values, setValues] = useState({ name: '', email: '', password: '' });
+  const [values, setValues] = useState({ name: '', email: '', password: '', confirm: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-    const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const registering = mode === 'register';
 
   const bind = (key: keyof typeof values) => ({
@@ -22,9 +22,13 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    setBusy(true);
     setError('');
-    const { name, email, password } = values;
+    const { name, email, password, confirm } = values;
+    if (registering && password !== confirm) {
+      setError('Passwords do not match');
+      return;
+    }
+    setBusy(true);
     try {
       const body = registering ? { name, email, password } : { email, password };
       signIn(await request<Session>(`/auth/${mode}`, { method: 'POST', body }));
@@ -33,6 +37,8 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       setBusy(false);
     }
   }
+
+  const passwordType = showPassword ? 'text' : 'password';
 
   return (
     <div className="grid min-h-screen md:grid-cols-2">
@@ -57,27 +63,31 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             Email
             <input {...bind('email')} type="email" autoComplete="email" />
           </label>
-                  <div className="flex flex-col gap-2">
-            <label className="field">
-              Password
-              <input
-                {...bind('password')}
-                type={showPassword ? 'text' : 'password'}
-                autoComplete={registering ? 'new-password' : 'current-password'}
-                minLength={registering ? 8 : undefined}
-                aria-describedby={registering ? 'password-hint' : undefined}
-              />
-            </label>
-            <label className="flex items-center gap-2 text-sm text-mist">
-              <input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />
-              Show password
-            </label>
-          </div>
+          <label className="field">
+            Password
+            <input
+              {...bind('password')}
+              type={passwordType}
+              autoComplete={registering ? 'new-password' : 'current-password'}
+              minLength={registering ? 8 : undefined}
+              aria-describedby={registering ? 'password-hint' : undefined}
+            />
+          </label>
           {registering && (
-            <p id="password-hint" className="-mt-2 text-sm text-mist">
-              At least 8 characters.
-            </p>
+            <>
+              <p id="password-hint" className="-mt-2 text-sm text-mist">
+                At least 8 characters.
+              </p>
+              <label className="field">
+                Confirm password
+                <input {...bind('confirm')} type={passwordType} autoComplete="new-password" />
+              </label>
+            </>
           )}
+          <label className="flex items-center gap-2 text-sm text-mist">
+            <input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />
+            Show password
+          </label>
           {error && (
             <p role="alert" className="alert">
               {error}

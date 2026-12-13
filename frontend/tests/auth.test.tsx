@@ -46,10 +46,35 @@ describe('signing in', () => {
     await user.type(screen.getByLabelText('Name'), 'Asha');
     await user.type(screen.getByLabelText('Email'), customer.email);
     await user.type(screen.getByLabelText('Password'), 'Passw0rd!');
+    await user.type(screen.getByLabelText('Confirm password'), 'Passw0rd!');
     await user.click(screen.getByRole('button', { name: 'Create account' }));
 
     expect(await screen.findByText(/no upcoming events/i)).toBeInTheDocument();
     expect(calls[0]?.body).toEqual({ name: 'Asha', email: customer.email, password: 'Passw0rd!' });
+  });
+
+  it('does not register when the two passwords differ', async () => {
+    const calls = fakeApi({});
+    const user = renderApp('/register');
+
+    await user.type(screen.getByLabelText('Name'), 'Asha');
+    await user.type(screen.getByLabelText('Email'), customer.email);
+    await user.type(screen.getByLabelText('Password'), 'Passw0rd!');
+    await user.type(screen.getByLabelText('Confirm password'), 'Different1!');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Passwords do not match');
+    expect(calls).toHaveLength(0);
+  });
+
+  it('can reveal the typed passwords', async () => {
+    const user = renderApp('/register');
+
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
+    await user.click(screen.getByLabelText('Show password'));
+
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text');
+    expect(screen.getByLabelText('Confirm password')).toHaveAttribute('type', 'text');
   });
 
   it('returns to login when the session has expired', async () => {
