@@ -26,6 +26,14 @@ npm install      # installs backend and frontend
 npm run setup    # creates backend/.env with a random JWT secret
 npm run seed     # adds the admin account and demo events
 npm run dev      # starts the API and the web app together
+
+To run the two parts separately, use two terminals:
+npm run dev -w backend     # backend (API) only, on http://localhost:4000
+npm run dev -w frontend    # frontend (web app) only, on http://localhost:5173
+
+
+Start the backend first, because the frontend sends its API calls to it.
+
 ```
 
 Open <http://localhost:5173>. The API runs on <http://localhost:4000>.
