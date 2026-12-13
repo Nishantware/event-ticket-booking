@@ -4,12 +4,26 @@ A full-stack ticket booking application for the Incubyte TDD kata. Users registe
 search upcoming events, book tickets and cancel bookings. Admins add, update and
 delete events and add seats.
 
+
+
 | Layer | Technology |
 | --- | --- |
 | Backend | Node.js, TypeScript, Express 5, Zod, JWT, bcrypt |
 | Database | SQLite (file on disk, through Node's built-in `node:sqlite`) |
 | Frontend | React 19, Tailwind CSS 4, React Router, Vite |
 | Tests | Vitest, Supertest, React Testing Library |
+
+
+### Demo login
+
+**Live demo:** https://event-ticket-booking-1-dz1y.onrender.com
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@example.com` | `Admin@2026` |
+| User | Register from the app | Choose your own |
+
+> The demo runs on a free plan. It may take about a minute to wake up on the first visit, and the database resets when the service restarts, so test accounts can disappear. The admin account and demo events are recreated automatically.
 
 ## Run it locally
 
