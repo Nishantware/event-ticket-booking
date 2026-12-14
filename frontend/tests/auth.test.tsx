@@ -36,11 +36,8 @@ describe('signing in', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password');
   });
 
-  it('registers a new account', async () => {
-    const calls = fakeApi({
-      'POST /api/auth/register': { status: 201, body: session },
-      'GET /api/events': { body: [] },
-    });
+    it('registers, then asks the new user to log in instead of signing them in', async () => {
+    const calls = fakeApi({ 'POST /api/auth/register': { status: 201, body: session } });
     const user = renderApp('/register');
 
     await user.type(screen.getByLabelText('Name'), 'Asha');
@@ -49,7 +46,10 @@ describe('signing in', () => {
     await user.type(screen.getByLabelText('Confirm password'), 'Passw0rd!');
     await user.click(screen.getByRole('button', { name: 'Create account' }));
 
-    expect(await screen.findByText(/no upcoming events/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Registration successful. Please log in');
+    expect(localStorage.getItem('session')).toBeNull();
+    expect(calls).toHaveLength(1);
     expect(calls[0]?.body).toEqual({ name: 'Asha', email: customer.email, password: 'Passw0rd!' });
   });
 

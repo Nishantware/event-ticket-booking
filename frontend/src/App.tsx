@@ -5,6 +5,7 @@ import { AuthPage } from './pages/AuthPage';
 import { BookingsPage } from './pages/BookingsPage';
 import { EventsPage } from './pages/EventsPage';
 import { SessionProvider, useSession } from './session';
+import { ToastProvider } from './toast';
 
 /** Route guard. The server enforces permissions; this only keeps the UI honest. */
 function Guard({ allow, redirectTo }: { allow: boolean; redirectTo: string }) {
@@ -37,7 +38,9 @@ function AppRoutes() {
 export function App() {
   return (
     <SessionProvider>
-      <AppRoutes />
+      <ToastProvider>
+        <AppRoutes />
+      </ToastProvider>
     </SessionProvider>
   );
 }

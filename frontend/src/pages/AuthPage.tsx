@@ -1,12 +1,15 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { request } from '../api';
 import { useSession } from '../session';
+import { useToast } from '../toast';
 import type { Session } from '../types';
 
 /** Login and registration share a layout; registration asks for more details. */
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const { signIn } = useSession();
+  const toast = useToast();
+    const navigate = useNavigate();
   const [values, setValues] = useState({ name: '', email: '', password: '', confirm: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -31,7 +34,14 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     setBusy(true);
     try {
       const body = registering ? { name, email, password } : { email, password };
-      signIn(await request<Session>(`/auth/${mode}`, { method: 'POST', body }));
+      const session = await request<Session>(`/auth/${mode}`, { method: 'POST', body });
+            if (registering) {
+        // New users sign in themselves, so the account is confirmed before first use.
+        toast('Registration successful. Please log in');
+        navigate('/login');
+      } else {
+        signIn(session);
+      }
     } catch (cause) {
       setError((cause as Error).message);
       setBusy(false);

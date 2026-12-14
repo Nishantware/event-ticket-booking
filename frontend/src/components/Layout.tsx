@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useSession } from '../session';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -11,8 +11,9 @@ export function Layout() {
     <>
       <header className="bg-ink text-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <span className="font-display text-2xl font-extrabold text-marigold">Turnstile</span>
-          <nav className="flex flex-wrap gap-1">
+          <Link to="/" className="font-display text-2xl font-extrabold text-marigold">
+            Turnstile
+          </Link>          <nav className="flex flex-wrap gap-1">
             <NavLink to="/" end className={navClass}>
               Events
             </NavLink>
